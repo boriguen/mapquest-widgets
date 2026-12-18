@@ -1,10 +1,11 @@
 import type { Map } from 'maplibre-gl';
 import type { MapStyleConfigEntry } from '@/lib/mapStyles/config';
+import { publicAssetUrl } from '@/lib/publicAssetUrl';
 
 const TERMS_URL = 'https://www.mapquest.com/terms-of-use';
 
 function mapQuestLogoSrc(darkMode: boolean) {
-  return darkMode ? '/brand/mapquest-footer-dark.svg' : '/brand/mapquest-footer-light.svg';
+  return publicAssetUrl(darkMode ? 'brand/mapquest-footer-dark.svg' : 'brand/mapquest-footer-light.svg');
 }
 
 export type MapQuestAttributionOptions = {

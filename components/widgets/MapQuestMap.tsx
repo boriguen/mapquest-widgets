@@ -33,7 +33,10 @@ import {
   drawRibbonRoute,
   drawSimpleRoutePolyline,
 } from '@/lib/maplibre/routeDraw';
-import { createMapQuestTransformRequest } from '@/lib/mapStyles/styleLoader';
+import {
+  createMapQuestClientKeyTransformRequest,
+  createMapQuestTransformRequest,
+} from '@/lib/mapStyles/styleLoader';
 import {
   applyMapQuestBasemapChange,
   mapQuestVectorBasemapEnabled,
@@ -288,6 +291,11 @@ interface RouteSegment {
 
 interface MapQuestMapProps {
   apiKey?: string;
+  /**
+   * A key the visitor supplied (the docs API-response embed). When set, tiles and styles load straight from
+   * MapQuest with it instead of through the server proxy. Leave unset in gallery widgets.
+   */
+  clientApiKey?: string;
   center: { lat: number; lng: number };
   zoom?: number;
   minZoom?: number;
@@ -567,6 +575,7 @@ function addHtmlMarker(
 
 export default function MapQuestMap({
   apiKey,
+  clientApiKey,
   center,
   zoom = 12,
   minZoom,
@@ -820,7 +829,7 @@ export default function MapQuestMap({
     if (darkMode) container.classList.add('dark-map');
     else container.classList.remove('dark-map');
 
-    if (vectorBasemap) {
+    if (vectorBasemap && !clientApiKey) {
       prefetchMapQuestVectorStyles(mapApiKey);
     }
 
@@ -840,7 +849,9 @@ export default function MapQuestMap({
       touchZoomRotate: interactive,
       refreshExpiredTiles: true,
       maxTileCacheSize: null,
-      transformRequest: createMapQuestTransformRequest(mapApiKey),
+      transformRequest: clientApiKey
+        ? createMapQuestClientKeyTransformRequest(clientApiKey)
+        : createMapQuestTransformRequest(mapApiKey),
       dragRotate: interactive,
       pitchWithRotate: interactive,
       keyboard: interactive,
@@ -917,7 +928,7 @@ export default function MapQuestMap({
     // Basemap light/dark and mapType are applied in the dedicated basemap effect below.
     // Do not list darkMode/mapType here — recreating the map on theme toggle leaves mapReady
     // true for one effect flush and overlay effects throw against an unloaded map instance.
-  }, [mapApiKey, vectorBasemap]);
+  }, [mapApiKey, clientApiKey, vectorBasemap]);
 
   useEffect(() => {
     if (!mapRef.current || !mapReady) return;

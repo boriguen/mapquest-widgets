@@ -1,4 +1,5 @@
 import { setWorkerUrl } from 'maplibre-gl';
+import { publicAssetUrl } from '@/lib/publicAssetUrl';
 
 let registered = false;
 
@@ -6,5 +7,5 @@ let registered = false;
 export function registerMaplibreWorker() {
   if (registered || typeof window === 'undefined') return;
   registered = true;
-  setWorkerUrl(`${window.location.origin}/maplibre-gl-worker.mjs`);
+  setWorkerUrl(new URL(publicAssetUrl('maplibre-gl-worker.mjs'), window.location.origin).href);
 }

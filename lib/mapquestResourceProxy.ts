@@ -32,6 +32,17 @@ export function stripMapQuestKeyFromUrl(url: string): string {
   return u.toString();
 }
 
+/** The MapQuest URL behind a `/api/mapquest/resource` proxy URL, or undefined for any other URL. */
+export function mapQuestResourceProxyTarget(url: string): string | undefined {
+  try {
+    const u = new URL(url, 'https://placeholder.local');
+    if (u.pathname !== '/api/mapquest/resource') return undefined;
+    return u.searchParams.get('target') ?? undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export function mapQuestResourceProxyUrl(targetUrl: string, _clientApiKey?: string | null): string {
   const stripped = isMapQuestUpstreamResourceUrl(targetUrl)
     ? stripMapQuestKeyFromUrl(targetUrl)

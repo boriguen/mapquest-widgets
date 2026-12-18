@@ -1,6 +1,7 @@
 import {
   isMapQuestUpstreamResourceUrl,
   mapQuestMapsProxyEnabled,
+  mapQuestResourceProxyTarget,
   mapQuestResourceProxyUrl,
   stripMapQuestKeyFromUrl,
 } from '@/lib/mapquestResourceProxy';
@@ -109,6 +110,21 @@ export function createMapQuestTransformRequest(_apiKey?: string) {
       return { url: mapQuestResourceProxyUrl(cleaned) };
     }
     return { url };
+  };
+}
+
+/**
+ * Load MapQuest tiles and styles straight from MapQuest with a key the visitor supplied, instead of through the
+ * server proxy. Only for embeds where the visitor brings their own key (the docs API-response map); URLs already
+ * pointed at the proxy are unwrapped, and any other URL is left alone.
+ */
+export function createMapQuestClientKeyTransformRequest(apiKey: string) {
+  return (url: string): { url: string } => {
+    const target = mapQuestResourceProxyTarget(url) ?? url;
+    if (!isMapQuestUpstreamResourceUrl(target)) return { url };
+    const u = new URL(target);
+    u.searchParams.set('key', apiKey);
+    return { url: u.toString() };
   };
 }
 
